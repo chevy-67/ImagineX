@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ImagineX - Image Generator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+      }
+      h1 {
+        text-align: center;
+        color: #333;
+      }
+      .container {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #0056b3;
+      }
+      button:disabled {
+        background-color: #cccccc;
+        cursor: not-allowed;
+      }
+      #loading {
+        text-align: center;
+        color: #666;
+        margin-top: 10px;
+        display: none;
+      }
+      #result {
+        margin-top: 20px;
+        text-align: center;
+      }
+      #result img {
+        max-width: 100%;
+        border-radius: 4px;
+        margin-top: 10px;
+      }
+      .error {
+        color: red;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Unleash Your Imagination</h1>
+    <div class="container">
+      <form id="promptForm">
+        <input
+          type="text"
+          id="promptInput"
+          placeholder="Describe the image you want to create..."
+          required
+        />
+        <button type="submit" id="createBtn">Create</button>
+      </form>
+      <div id="loading">Generating your image... This may take a moment.</div>
+      <div id="result"></div>
+    </div>
+
+    <script>
+      const form = document.getElementById("promptForm");
+      const promptInput = document.getElementById("promptInput");
+      const createBtn = document.getElementById("createBtn");
+      const loading = document.getElementById("loading");
+      const result = document.getElementById("result");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const prompt = promptInput.value.trim();
+        if (!prompt) return;
+
+        // Show loading state
+        createBtn.disabled = true;
+        loading.style.display = "block";
+        result.innerHTML = "";
+
+        try {
+          const response = await fetch("/prompt", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ prompt }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`Server error: ${response.statusText}`);
+          }
+
+          const data = await response.json();
+
+          if (data.success) {
+            result.innerHTML = `<h2>Your Generated Image:</h2><img src="${data.image}" alt="Generated image">`;
+            promptInput.value = "";
+          } else {
+            result.innerHTML = `<p class="error">Error: ${data.error}</p>`;
+          }
+        } catch (error) {
+          result.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+        } finally {
+          createBtn.disabled = false;
+          loading.style.display = "none";
+        }
+      });
+    </script>
+  </body>
+</html>
